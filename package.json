@@ -1,0 +1,25 @@
+{
+  "name": "userbotauto01",
+  "version": "1.0.0",
+  "description": "Discord bot to send automatic messages to a specific channel every day at 7 AM, deployed on Railway.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "keywords": [
+    "discord",
+    "bot",
+    "automation",
+    "scheduler"
+  ],
+  "author": "YourName",
+  "license": "MIT",
+  "dependencies": {
+    "discord.js": "^14.15.3",
+    "dotenv": "^16.4.5",
+    "node-cron": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
