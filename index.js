@@ -3,7 +3,12 @@ const { Client, GatewayIntentBits } = require('discord.js');
 const cron = require('node-cron');
 
 const TOKEN = process.env.DISCORD_TOKEN;
-const CHANNEL_ID = process.env.DISCORD_CHANNEL_ID; // The channel where the message will be sent
+const CHANNEL_ID = process.env.DISCORD_CHANNEL_ID;
+
+if (!TOKEN || !CHANNEL_ID) {
+    console.error("Error: DISCORD_TOKEN dan DISCORD_CHANNEL_ID wajib diatur di file .env!");
+    process.exit(1);
+}
 
 const client = new Client({
     intents: [
@@ -16,19 +21,13 @@ const client = new Client({
 client.once('ready', () => {
     console.log(`Bot logged in as ${client.user.tag}!`);
 
-    // Schedule the message to be sent every day at 7 AM (07:00)
-    // The cron string '0 7 * * *' means:
-    // 0 = minute (at minute 0)
-    // 7 = hour (at hour 7 AM)
-    // * = day of month (every day)
-    // * = month (every month)
-    // * = day of week (every day of the week)
+    // Menjadwalkan pesan pukul 07:00 WIB
     cron.schedule('0 7 * * *', async () => {
         try {
             const channel = await client.channels.fetch(CHANNEL_ID);
             if (channel) {
-                await channel.send("Halo! Ini adalah pesan otomatis dari bot pada pukul 7 pagi.");
-                console.log(`Pesan otomatis berhasil dikirim ke channel ${channel.name}`);
+                await channel.send("Halo! Ini adalah pesan otomatis dari bot pada pukul 7 pagi WIB.");
+                console.log(`Pesan otomatis berhasil dikirim ke channel ${channel.id}`);
             } else {
                 console.error(`Channel dengan ID ${CHANNEL_ID} tidak ditemukan.`);
             }
@@ -36,24 +35,13 @@ client.once('ready', () => {
             console.error('Terjadi kesalahan saat mengirim pesan otomatis:', error);
         }
     }, {
-        timezone: "Asia/Jakarta" // Set timezone to ensure correct scheduling
+        scheduled: true,
+        timezone: "Asia/Jakarta"
     });
-
-    console.log("Penjadwalan pesan otomatis pada pukul 7 pagi telah dimulai.");
+    
+    console.log("Scheduler telah aktif (07:00 WIB).");
 });
 
-client.login(TOKEN)
-    .catch(error => console.error("Gagal login ke Discord:", error));
-
-// Handle process termination to ensure graceful shutdown
-process.on('SIGINT', () => {
-    console.log('Bot sedang dimatikan...');
-    client.destroy();
-    process.exit(0);
-});
-
-process.on('SIGTERM', () => {
-    console.log('Bot sedang dimatikan...');
-    client.destroy();
-    process.exit(0);
+client.login(TOKEN).catch(err => {
+    console.error("Gagal login ke Discord:", err);
 });
